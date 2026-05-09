@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}Applicants for {{ job.title }} — JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Job Header -->
+  <div class="page-header p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h4 class="fw-bold mb-1">Applicants for: {{ job.title }}</h4>
+        <p class="mb-0 text-white-75 small">
+          <i class="bi bi-building me-1"></i>{{ job.company }}
+          <span class="mx-2">·</span>
+          <i class="bi bi-people me-1"></i>{{ applications.count }} applicant{% if applications.count != 1 %}s{% endif %}
+        </p>
+      </div>
+      <a href="{% url 'my_jobs' %}" class="btn btn-light btn-sm" style="color:#6366f1;">
+        <i class="bi bi-arrow-left me-1"></i>My Jobs
+      </a>
+    </div>
+  </div>
+
+  <!-- Status Summary -->
+  <div class="row g-3 mb-4">
+    {% with total=applications.count %}
+    <div class="col-sm-3">
+      <div class="card p-3 text-center" style="border-top:3px solid #6366f1;">
+        <h4 class="fw-bold text-primary mb-0">{{ total }}</h4><small class="text-muted">Total</small>
+      </div>
+    </div>
+    {% endwith %}
+  </div>
+
+  {% if applications %}
+    <div class="row g-4">
+      {% for app in applications %}
+      <div class="col-12">
+        <div class="card p-4">
+          <div class="row align-items-start">
+
+            <!-- Applicant Info -->
+            <div class="col-md-5">
+              <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
+                     style="width:50px;height:50px;background:linear-gradient(135deg,#06b6d4,#0891b2);font-size:1.1rem;">
+                  {{ app.user.first_name|first|default:app.user.username|first|upper }}
+                </div>
+                <div>
+                  <h6 class="fw-bold mb-0">{{ app.user.get_full_name|default:app.user.username }}</h6>
+                  <small class="text-muted">@{{ app.user.username }}</small>
+                  <small class="d-block text-muted"><i class="bi bi-envelope me-1"></i>{{ app.user.email }}</small>
+                </div>
+              </div>
+              {% if app.user.profile.phone %}
+                <small class="text-muted d-block"><i class="bi bi-telephone me-1"></i>{{ app.user.profile.phone }}</small>
+              {% endif %}
+              {% if app.user.profile.bio %}
+                <p class="small text-muted mt-2 mb-0">{{ app.user.profile.bio|truncatewords:20 }}</p>
+              {% endif %}
+              {% if app.user.profile.resume %}
+                <a href="{{ app.user.profile.resume.url }}" target="_blank" class="btn btn-sm btn-outline-success mt-2">
+                  <i class="bi bi-file-earmark-pdf me-1"></i>View Resume
+                </a>
+              {% endif %}
+            </div>
+
+            <!-- Cover Letter -->
+            <div class="col-md-4 mt-3 mt-md-0">
+              <small class="fw-bold text-muted text-uppercase d-block mb-1">Cover Letter</small>
+              {% if app.cover_letter %}
+                <p class="small text-muted mb-0" style="line-height:1.6;">{{ app.cover_letter|truncatewords:40 }}</p>
+              {% else %}
+                <p class="small text-muted fst-italic mb-0">No cover letter provided.</p>
+              {% endif %}
+              <small class="text-muted d-block mt-2">
+                <i class="bi bi-clock me-1"></i>Applied {{ app.applied_at|date:"d M Y, g:i A" }}
+              </small>
+            </div>
+
+            <!-- Status Update -->
+            <div class="col-md-3 mt-3 mt-md-0">
+              <small class="fw-bold text-muted text-uppercase d-block mb-2">Update Status</small>
+              <div class="mb-2">
+                <span class="badge bg-{{ app.get_status_color }} px-3 py-2 d-block text-center">
+                  Current: {{ app.get_status_display }}
+                </span>
+              </div>
+              
+              {% if app.status == 'reschedule_requested' and app.jobseeker_reply %}
+                <div class="alert alert-warning p-2 small mb-2">
+                  <i class="bi bi-info-circle-fill me-1"></i><strong>Reschedule Request:</strong><br>
+                  {{ app.jobseeker_reply }}
+                </div>
+              {% endif %}
+
+              <div class="d-grid gap-2 mb-2">
+                <a href="{% url 'schedule_interview' app.pk %}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-calendar-event me-1"></i>Schedule Interview
+                </a>
+              </div>
+
+              <form method="post" action="{% url 'update_status' app.pk %}">
+                {% csrf_token %}
+                <div class="input-group input-group-sm">
+                  <select name="status" class="form-select form-select-sm">
+                    <option value="pending" {% if app.status == 'pending' %}selected{% endif %}>⏳ Pending</option>
+                    <option value="reviewing" {% if app.status == 'reviewing' %}selected{% endif %}>👀 Under Review</option>
+                    <option value="shortlisted" {% if app.status == 'shortlisted' %}selected{% endif %}>⭐ Shortlisted</option>
+                    <option value="interview_confirmed" {% if app.status == 'interview_confirmed' %}selected{% endif %}>✅ Confirmed</option>
+                    <option value="reschedule_requested" {% if app.status == 'reschedule_requested' %}selected{% endif %}>📅 Reschedule</option>
+                    <option value="accepted" {% if app.status == 'accepted' %}selected{% endif %}>🎉 Accepted</option>
+                    <option value="rejected" {% if app.status == 'rejected' %}selected{% endif %}>❌ Rejected</option>
+                  </select>
+                  <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-inbox display-3 text-muted d-block mb-3"></i>
+      <h5 class="text-muted">No applications yet</h5>
+      <p class="text-muted">Share your job posting to attract candidates!</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

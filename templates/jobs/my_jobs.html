@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}My Jobs — JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">My Job Listings</h3>
+      <p class="text-muted mb-0">{{ jobs.count }} job{% if jobs.count != 1 %}s{% endif %} posted</p>
+    </div>
+    <a href="{% url 'post_job' %}" class="btn btn-gradient">
+      <i class="bi bi-plus-circle me-2"></i>Post New Job
+    </a>
+  </div>
+
+  {% if jobs %}
+    <div class="row g-4">
+      {% for job in jobs %}
+      <div class="col-12">
+        <div class="card p-4 job-card">
+          <div class="row align-items-center">
+            <div class="col-md-6">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0"
+                     style="width:50px;height:50px;background:linear-gradient(135deg,#6366f1,#8b5cf6);font-size:1.2rem;">
+                  {{ job.company|first|upper }}
+                </div>
+                <div>
+                  <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+                  <p class="text-muted small mb-1">
+                    <i class="bi bi-building me-1"></i>{{ job.company }}
+                    <span class="mx-2">·</span>
+                    <i class="bi bi-geo-alt me-1"></i>{{ job.location }}
+                  </p>
+                  <div class="d-flex gap-2 flex-wrap">
+                    <span class="job-type-badge bg-primary text-white">{{ job.get_job_type_display }}</span>
+                    <span class="job-type-badge bg-info text-white">{{ job.get_experience_display }}</span>
+                    {% if job.salary %}<span class="job-type-badge" style="background:#d1fae5;color:#065f46;">{{ job.salary }}</span>{% endif %}
+                    {% if job.is_active %}<span class="job-type-badge bg-success text-white">● Active</span>
+                    {% else %}<span class="job-type-badge bg-secondary text-white">● Closed</span>{% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-3 text-md-center mt-3 mt-md-0">
+              <div class="p-3 rounded-3" style="background:#f8fafc;">
+                <span class="display-6 fw-bold text-primary">{{ job.total_applications }}</span>
+                <p class="text-muted small mb-0">Applications</p>
+              </div>
+            </div>
+
+            <div class="col-md-3 mt-3 mt-md-0">
+              <div class="d-grid gap-2">
+                <a href="{% url 'view_applicants' job.pk %}" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-people me-1"></i>View Applicants
+                </a>
+                <a href="{% url 'edit_job' job.pk %}" class="btn btn-sm btn-outline-warning">
+                  <i class="bi bi-pencil me-1"></i>Edit Job
+                </a>
+                <a href="{% url 'delete_job' job.pk %}" class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-trash me-1"></i>Delete
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mt-3 pt-3 border-top">
+            <div class="col text-muted small">
+              <i class="bi bi-clock me-1"></i>Posted {{ job.created_at|timesince }} ago
+              {% if job.deadline %} · <i class="bi bi-calendar me-1"></i>Deadline: {{ job.deadline|date:"d M Y" }}{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-briefcase display-3 text-muted d-block mb-3"></i>
+      <h5 class="text-muted">You haven't posted any jobs yet</h5>
+      <p class="text-muted">Start attracting talented candidates by posting your first job!</p>
+      <a href="{% url 'post_job' %}" class="btn btn-gradient btn-lg mt-2">
+        <i class="bi bi-plus-circle me-2"></i>Post Your First Job
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

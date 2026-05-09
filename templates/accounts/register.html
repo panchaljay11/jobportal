@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Register — JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+      <div class="card auth-card">
+        <div class="auth-header p-4 text-white text-center">
+          <i class="bi bi-person-plus-fill display-5 mb-2 d-block"></i>
+          <h3 class="fw-bold mb-1">Create Your Account</h3>
+          <p class="small mb-0 text-white-75">Join JobPortal and take the next step in your career</p>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            <!-- Role Selection (first + prominent) -->
+            <div class="mb-4">
+              <label class="form-label fw-bold mb-2">I am a...</label>
+              <div class="row g-3">
+                <div class="col-6">
+                  <input type="radio" class="btn-check" name="role" id="role_recruiter" value="recruiter"
+                         {% if form.role.value == 'recruiter' %}checked{% endif %} autocomplete="off">
+                  <label class="btn btn-outline-secondary w-100 py-3 text-start rounded-3" for="role_recruiter"
+                         style="border: 2px solid #e2e8f0;">
+                    <i class="bi bi-person-badge-fill fs-4 d-block mb-1 text-purple-600" style="color:#7c3aed"></i>
+                    <span class="fw-bold d-block">Recruiter</span>
+                    <small class="text-muted">I want to post jobs</small>
+                  </label>
+                </div>
+                <div class="col-6">
+                  <input type="radio" class="btn-check" name="role" id="role_jobseeker" value="jobseeker"
+                         {% if not form.role.value or form.role.value == 'jobseeker' %}checked{% endif %} autocomplete="off">
+                  <label class="btn btn-outline-secondary w-100 py-3 text-start rounded-3" for="role_jobseeker"
+                         style="border: 2px solid #e2e8f0;">
+                    <i class="bi bi-briefcase-fill fs-4 d-block mb-1" style="color:#0891b2"></i>
+                    <span class="fw-bold d-block">Job Seeker</span>
+                    <small class="text-muted">I want to find jobs</small>
+                  </label>
+                </div>
+              </div>
+              {% if form.role.errors %}
+                <div class="text-danger small mt-1">{{ form.role.errors }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Name Row -->
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-bold">First Name</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors }}</div>{% endif %}
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">Last Name</label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}<div class="text-danger small">{{ form.last_name.errors }}</div>{% endif %}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Username</label>
+              {{ form.username }}
+              {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Email Address</label>
+              {{ form.email }}
+              {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors }}</div>{% endif %}
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-6">
+                <label class="form-label small fw-bold">Password</label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}<div class="text-danger small">{{ form.password1.errors }}</div>{% endif %}
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">Confirm Password</label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}<div class="text-danger small">{{ form.password2.errors }}</div>{% endif %}
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-gradient w-100 py-2 fw-bold fs-6">
+              <i class="bi bi-rocket-takeoff me-2"></i>Create My Account
+            </button>
+          </form>
+
+          <hr class="my-3">
+          <p class="text-center text-muted small mb-0">
+            Already have an account? <a href="{% url 'login' %}" class="text-decoration-none fw-bold" style="color:#6366f1">Login here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .btn-check:checked + label { border-color: #6366f1 !important; background: #ede9fe !important; }
+</style>
+{% endblock %}

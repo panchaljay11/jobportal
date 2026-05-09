@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+
+    <!-- Profile sidebar -->
+    <div class="col-lg-3">
+      <div class="card text-center p-4 mb-3">
+        <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+             style="width:80px;height:80px;background:linear-gradient(135deg,#6366f1,#8b5cf6);font-size:2rem;">
+          {{ user.first_name|first|default:user.username|first|upper }}
+        </div>
+        <h5 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h5>
+        <p class="text-muted small mb-2">@{{ user.username }}</p>
+        <span class="badge {% if profile.is_recruiter %}badge-recruiter{% else %}badge-jobseeker{% endif %} px-3 py-2">
+          {% if profile.is_recruiter %}👔 Recruiter{% else %}💼 Job Seeker{% endif %}
+        </span>
+        {% if profile.company_name %}
+          <p class="small text-muted mt-2 mb-0"><i class="bi bi-building me-1"></i>{{ profile.company_name }}</p>
+        {% endif %}
+        {% if profile.phone %}
+          <p class="small text-muted mb-0"><i class="bi bi-telephone me-1"></i>{{ profile.phone }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Sidebar Nav -->
+      <div class="card p-3">
+        <a href="{% url 'dashboard' %}" class="sidebar-link"><i class="bi bi-speedometer2"></i>Dashboard</a>
+        <a href="{% url 'profile' %}" class="sidebar-link active"><i class="bi bi-person"></i>Edit Profile</a>
+        {% if profile.is_recruiter %}
+          <a href="{% url 'post_job' %}" class="sidebar-link"><i class="bi bi-plus-circle"></i>Post Job</a>
+          <a href="{% url 'my_jobs' %}" class="sidebar-link"><i class="bi bi-collection"></i>My Jobs</a>
+        {% else %}
+          <a href="{% url 'job_list' %}" class="sidebar-link"><i class="bi bi-search"></i>Browse Jobs</a>
+          <a href="{% url 'applied_jobs' %}" class="sidebar-link"><i class="bi bi-file-earmark-check"></i>My Applications</a>
+          <a href="{% url 'resume_checker' %}" class="sidebar-link" style="color:#f59e0b; font-weight:700;"><i class="bi bi-cpu"></i>🤖 Resume Analyzer</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Profile form -->
+    <div class="col-lg-9">
+      <div class="card">
+        <div class="card-header bg-white py-3">
+          <h5 class="fw-bold mb-0"><i class="bi bi-person-gear me-2 text-primary"></i>Edit Profile</h5>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <h6 class="fw-bold text-muted text-uppercase small mb-3 border-bottom pb-2">Personal Information</h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">First Name</label>
+                {{ form.first_name }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Last Name</label>
+                {{ form.last_name }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Email</label>
+                {{ form.email }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Phone</label>
+                {{ form.phone }}
+              </div>
+            </div>
+
+            {% if profile.is_recruiter %}
+            <h6 class="fw-bold text-muted text-uppercase small mb-3 border-bottom pb-2">Company Information</h6>
+            <div class="mb-4">
+              <label class="form-label small fw-bold">Company Name</label>
+              {{ form.company_name }}
+            </div>
+            {% endif %}
+
+            <h6 class="fw-bold text-muted text-uppercase small mb-3 border-bottom pb-2">About</h6>
+            <div class="mb-4">
+              <label class="form-label small fw-bold">Bio</label>
+              {{ form.bio }}
+            </div>
+
+            {% if profile.is_jobseeker %}
+            <h6 class="fw-bold text-muted text-uppercase small mb-3 border-bottom pb-2">Resume</h6>
+            <div class="mb-4">
+              <label class="form-label small fw-bold">Upload Resume (PDF)</label>
+              {{ form.resume }}
+              {% if profile.resume %}
+                <div class="mt-2">
+                  <a href="{{ profile.resume.url }}" target="_blank" class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>View Current Resume
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-gradient px-5">
+              <i class="bi bi-check-circle me-2"></i>Save Changes
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% block title %}JobPortal — Find Your Dream Job{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero d-flex align-items-center py-5">
+  <div class="container text-white text-center py-4">
+    <div class="hero-badge mb-3">🚀 India's Fastest Growing Job Portal</div>
+    <h1 class="display-4 fw-bold mb-3">Find Your <span style="color:#a5b4fc">Dream Job</span> Today</h1>
+    <p class="lead mb-4 text-white-50">Connect with top recruiters. Apply to {{ total_jobs }}+ active jobs right now.</p>
+
+    <!-- Search Bar -->
+    <div class="row justify-content-center">
+      <div class="col-md-8">
+        <form action="{% url 'job_list' %}" method="get">
+          <div class="input-group input-group-lg shadow-lg" style="border-radius: 14px; overflow: hidden;">
+            <span class="input-group-text bg-white border-0 ps-4"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" name="q" class="form-control border-0 fs-6" placeholder="Search jobs, companies, skills...">
+            <button type="submit" class="btn btn-gradient px-4 fw-600">Search Jobs</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Quick stats -->
+    <div class="row justify-content-center mt-4 g-3">
+      <div class="col-auto">
+        <span class="hero-badge"><i class="bi bi-briefcase me-1"></i>{{ total_jobs }}+ Jobs</span>
+      </div>
+      <div class="col-auto">
+        <span class="hero-badge"><i class="bi bi-building me-1"></i>Top Companies</span>
+      </div>
+      <div class="col-auto">
+        <span class="hero-badge"><i class="bi bi-lightning me-1"></i>Instant Apply</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <h2 class="text-center fw-bold mb-2">How It Works</h2>
+    <p class="text-center text-muted mb-5">Three simple steps to land your next role</p>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="p-4">
+          <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center"
+               style="width:72px;height:72px;background:linear-gradient(135deg,#6366f1,#8b5cf6);font-size:1.8rem;color:white;">
+            <i class="bi bi-person-plus"></i>
+          </div>
+          <h5 class="fw-bold">1. Create Account</h5>
+          <p class="text-muted small">Register as a Job Seeker or Recruiter in 30 seconds.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4">
+          <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center"
+               style="width:72px;height:72px;background:linear-gradient(135deg,#06b6d4,#0891b2);font-size:1.8rem;color:white;">
+            <i class="bi bi-search"></i>
+          </div>
+          <h5 class="fw-bold">2. Browse & Apply</h5>
+          <p class="text-muted small">Search thousands of jobs and apply with one click.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4">
+          <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center"
+               style="width:72px;height:72px;background:linear-gradient(135deg,#10b981,#059669);font-size:1.8rem;color:white;">
+            <i class="bi bi-trophy"></i>
+          </div>
+          <h5 class="fw-bold">3. Get Hired</h5>
+          <p class="text-muted small">Track your application status and get your dream job.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI Resume Checker CTA -->
+<section class="py-5" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%); position:relative; overflow:hidden;">
+  <div style="position:absolute;top:-60px;right:-60px;width:300px;height:300px;background:radial-gradient(circle,rgba(245,158,11,0.15) 0%,transparent 70%);border-radius:50%;"></div>
+  <div style="position:absolute;bottom:-40px;left:-40px;width:250px;height:250px;background:radial-gradient(circle,rgba(139,92,246,0.15) 0%,transparent 70%);border-radius:50%;"></div>
+  <div class="container position-relative" style="z-index:2;">
+    <div class="row align-items-center g-4">
+      <div class="col-md-7">
+        <span class="hero-badge mb-3 d-inline-block" style="background:rgba(245,158,11,0.2); border-color:rgba(245,158,11,0.4); color:#fbbf24;">🤖 NEW — AI Powered</span>
+        <h2 class="fw-bold text-white mb-3">Get Your Resume Scored <span style="color:#fbbf24;">Instantly</span></h2>
+        <p class="text-white-50 mb-4">Upload your resume and our AI will analyze it in seconds — check your sections, keywords, formatting, and get actionable tips to stand out from the crowd.</p>
+        <div class="d-flex gap-3 flex-wrap">
+          <div class="d-flex align-items-center gap-2 text-white-50 small"><i class="bi bi-check-circle-fill text-success"></i> Section Detection</div>
+          <div class="d-flex align-items-center gap-2 text-white-50 small"><i class="bi bi-check-circle-fill text-success"></i> Keyword Analysis</div>
+          <div class="d-flex align-items-center gap-2 text-white-50 small"><i class="bi bi-check-circle-fill text-success"></i> Actionable Tips</div>
+          <div class="d-flex align-items-center gap-2 text-white-50 small"><i class="bi bi-check-circle-fill text-success"></i> Instant Score</div>
+        </div>
+      </div>
+      <div class="col-md-5 text-center">
+        <a href="{% url 'resume_checker' %}" class="btn btn-lg px-5 py-3 fw-bold" style="background:linear-gradient(135deg,#f59e0b,#ef4444);border:none;color:white;border-radius:16px;font-size:1.15rem;box-shadow:0 8px 30px rgba(245,158,11,0.3);transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'">
+          <i class="bi bi-cpu me-2"></i>Try Resume Analyzer
+        </a>
+        <p class="text-white-50 small mt-3 mb-0"><i class="bi bi-shield-check me-1"></i>Free • Available for logged-in job seekers</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Recent Jobs -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Recent Jobs</h2>
+        <p class="text-muted mb-0">Latest opportunities posted by top companies</p>
+      </div>
+      <a href="{% url 'job_list' %}" class="btn btn-gradient">View All Jobs <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+
+    {% if recent_jobs %}
+    <div class="row g-4">
+      {% for job in recent_jobs %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card job-card h-100 p-3">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                 style="width:46px;height:46px;background:linear-gradient(135deg,#6366f1,#8b5cf6);font-size:1rem;flex-shrink:0;">
+              {{ job.company|first|upper }}
+            </div>
+            <span class="job-type-badge
+              {% if job.job_type == 'remote' %}bg-success text-white
+              {% elif job.job_type == 'internship' %}bg-warning text-dark
+              {% else %}bg-primary text-white{% endif %}">
+              {{ job.get_job_type_display }}
+            </span>
+          </div>
+          <h6 class="fw-bold mb-1 mt-2">{{ job.title }}</h6>
+          <p class="text-muted small mb-1"><i class="bi bi-building me-1"></i>{{ job.company }}</p>
+          <p class="text-muted small mb-2"><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</p>
+          {% if job.salary %}
+            <p class="text-success small fw-bold mb-2"><i class="bi bi-currency-rupee me-1"></i>{{ job.salary }}</p>
+          {% endif %}
+          <p class="small text-muted mb-3">{{ job.description|truncatewords:15 }}</p>
+          <a href="{% url 'job_detail' job.pk %}" class="btn btn-sm btn-outline-primary mt-auto">View Details</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-briefcase display-4"></i>
+      <p class="mt-3">No jobs posted yet. Be the first recruiter!</p>
+      {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn btn-gradient">Get Started</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- CTA for unauthenticated -->
+{% if not user.is_authenticated %}
+<section class="py-5" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+  <div class="container text-center text-white">
+    <h2 class="fw-bold mb-2">Ready to Take the Next Step?</h2>
+    <p class="mb-4 text-white-50">Join thousands of job seekers and recruiters on JobPortal</p>
+    <a href="{% url 'register' %}" class="btn btn-light btn-lg px-5 me-3 fw-bold" style="color:#6366f1;">Register Free</a>
+    <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-5">Login</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

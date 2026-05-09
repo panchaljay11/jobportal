@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}JobPortal — Find Your Dream Job{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --secondary: #06b6d4;
+      --success: #10b981;
+      --recruiter: #8b5cf6;
+      --jobseeker: #06b6d4;
+    }
+
+    body { font-family: 'Segoe UI', sans-serif; background: #f8fafc; color: #1e293b; }
+
+    /* Navbar */
+    .navbar { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+    .navbar-brand { font-weight: 700; font-size: 1.4rem; color: #fff !important; letter-spacing: -0.5px; }
+    .navbar-brand span { color: #818cf8; }
+    .nav-link { color: rgba(255,255,255,0.85) !important; font-weight: 500; transition: color 0.2s; }
+    .nav-link:hover { color: #a5b4fc !important; }
+    .nav-link.active { color: #a5b4fc !important; }
+    .navbar .btn-outline-light { border-color: rgba(255,255,255,0.4); }
+    .navbar .btn-outline-light:hover { background: rgba(255,255,255,0.15); }
+    .badge-role { font-size: 0.65rem; padding: 2px 8px; border-radius: 20px; }
+    .badge-recruiter { background: #7c3aed; color: white; }
+    .badge-jobseeker { background: #0891b2; color: white; }
+
+    /* Cards */
+    .card { border: 1px solid #e2e8f0; border-radius: 14px; transition: transform 0.2s, box-shadow 0.2s; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(99,102,241,0.12); }
+    .card-header { border-radius: 14px 14px 0 0 !important; border-bottom: 1px solid #e2e8f0; }
+
+    /* Job cards */
+    .job-card { border-left: 4px solid var(--primary); }
+    .job-card:hover { border-left-color: var(--secondary); }
+    .job-type-badge { font-size: 0.7rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; letter-spacing: 0.3px; }
+
+    /* Buttons */
+    .btn-primary { background: var(--primary); border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+    .btn-gradient { background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; color: white; }
+    .btn-gradient:hover { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; transform: translateY(-1px); }
+
+    /* Stats cards */
+    .stat-card { border-radius: 16px; border: none; }
+    .stat-card .stat-icon { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+
+    /* Forms */
+    .form-control:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 0.2rem rgba(99,102,241,0.25); }
+
+    /* Auth pages */
+    .auth-card { border-radius: 20px; box-shadow: 0 20px 60px rgba(99,102,241,0.15); border: none; }
+    .auth-header { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border-radius: 20px 20px 0 0; }
+
+    /* Hero section */
+    .hero { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e40af 100%); min-height: 500px; }
+    .hero-badge { background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); border-radius: 30px; display: inline-block; padding: 6px 16px; font-size: 0.85rem; }
+
+    /* Alerts */
+    .alert { border-radius: 12px; border: none; }
+    .alert-success { background: #d1fae5; color: #065f46; }
+    .alert-danger { background: #fee2e2; color: #991b1b; }
+    .alert-warning { background: #fef3c7; color: #92400e; }
+    .alert-info { background: #dbeafe; color: #1e40af; }
+
+    /* Tables */
+    .table { border-radius: 12px; overflow: hidden; }
+
+    /* Sidebar */
+    .sidebar-link { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 10px; color: #64748b; text-decoration: none; transition: all 0.2s; font-weight: 500; }
+    .sidebar-link:hover, .sidebar-link.active { background: #ede9fe; color: var(--primary); }
+    .sidebar-link i { width: 20px; text-align: center; }
+
+    /* Page header */
+    .page-header { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border-radius: 16px; color: white; }
+
+    /* Footer */
+    footer { background: #1e1b4b; color: rgba(255,255,255,0.7); }
+    footer a { color: rgba(255,255,255,0.6); text-decoration: none; }
+    footer a:hover { color: white; }
+
+    /* AI Resume Checker highlight button */
+    .btn-ai-glow {
+      background: linear-gradient(135deg, #f59e0b, #ef4444, #ec4899);
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 16px;
+      border-radius: 30px;
+      position: relative;
+      animation: pulse-glow 2s infinite;
+      transition: transform 0.2s;
+    }
+    .btn-ai-glow:hover {
+      color: white;
+      transform: scale(1.08);
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 8px rgba(245,158,11,0.4); }
+      50% { box-shadow: 0 0 20px rgba(245,158,11,0.7), 0 0 40px rgba(239,68,68,0.3); }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'home' %}">
+      <i class="bi bi-briefcase-fill me-2"></i>Job<span>Portal</span>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'job_list' %}"><i class="bi bi-search me-1"></i>Browse Jobs</a>
+        </li>
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+          </li>
+          {% if user.profile.is_recruiter %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'post_job' %}"><i class="bi bi-plus-circle me-1"></i>Post Job</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'my_jobs' %}"><i class="bi bi-collection me-1"></i>My Jobs</a>
+            </li>
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'applied_jobs' %}"><i class="bi bi-file-earmark-check me-1"></i>My Applications</a>
+            </li>
+          {% endif %}
+        {% endif %}
+      </ul>
+
+      <div class="d-flex align-items-center gap-3">
+        {% if user.is_authenticated and user.profile.is_jobseeker %}
+          <a class="btn btn-ai-glow" href="{% url 'resume_checker' %}"><i class="bi bi-cpu me-1"></i>Resume Analyzer</a>
+        {% else %}
+          <a class="btn btn-ai-glow" href="#" data-bs-toggle="modal" data-bs-target="#loginModal"><i class="bi bi-cpu me-1"></i>Resume Analyzer</a>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+          <span class="badge-role {% if user.profile.is_recruiter %}badge-recruiter{% else %}badge-jobseeker{% endif %}">
+            {% if user.profile.is_recruiter %}👔 Recruiter{% else %}💼 Job Seeker{% endif %}
+          </span>
+          <div class="dropdown">
+            <button class="btn btn-outline-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle me-1"></i>{{ user.first_name|default:user.username }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i>Profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+                  <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm">Login</a>
+          <a href="{% url 'register' %}" class="btn btn-gradient btn-sm">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Flash messages -->
+<div class="container mt-3">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      <i class="bi {% if message.tags == 'success' %}bi-check-circle{% elif message.tags == 'error' or message.tags == 'danger' %}bi-x-circle{% elif message.tags == 'warning' %}bi-exclamation-triangle{% else %}bi-info-circle{% endif %} me-2"></i>
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- Main content -->
+{% block content %}{% endblock %}
+
+<!-- Footer -->
+<footer class="mt-5 py-4">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <strong class="text-white"><i class="bi bi-briefcase-fill me-2"></i>JobPortal</strong>
+        <p class="small mt-1 mb-0">Find your dream job or the perfect candidate.</p>
+      </div>
+      <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <a href="{% url 'job_list' %}" class="me-3">Browse Jobs</a>
+        <a href="{% url 'register' %}" class="me-3">Register</a>
+        <a href="{% url 'login' %}">Login</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Login Required Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:20px; border:none; overflow:hidden;">
+      <div class="modal-header border-0 text-white py-4" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);">
+        <div class="w-100 text-center">
+          <i class="bi bi-lock-fill d-block mb-2" style="font-size:2.5rem;"></i>
+          <h5 class="fw-bold mb-0">Login Required</h5>
+        </div>
+        <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center px-5 py-4">
+        <p class="text-muted mb-4">You need to log in as a <strong>Job Seeker</strong> to use the Resume Analyzer. It's free and takes just 30 seconds!</p>
+        <div class="d-grid gap-2">
+          <a href="{% url 'login' %}" class="btn btn-gradient btn-lg fw-bold">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Login Now
+          </a>
+          <a href="{% url 'register' %}" class="btn btn-outline-primary">
+            <i class="bi bi-person-plus me-2"></i>Create Free Account
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

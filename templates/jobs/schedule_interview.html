@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Schedule Interview — JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-sm border-0" style="border-radius: 12px;">
+        <div class="card-header bg-white py-3 border-bottom-0">
+          <h5 class="fw-bold mb-0">Schedule Interview for {{ application.user.first_name|default:application.user.username }}</h5>
+          <p class="text-muted small mb-0">{{ application.job.title }} at {{ application.job.company }}</p>
+        </div>
+        <div class="card-body px-4 pb-4">
+          
+          {% if application.status == 'reschedule_requested' %}
+            <div class="alert alert-warning">
+              <strong><i class="bi bi-exclamation-triangle-fill me-2"></i>Candidate Requested Reschedule</strong>
+              <p class="mb-0 mt-2 text-muted">{{ application.jobseeker_reply }}</p>
+            </div>
+          {% endif %}
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-bold">Date</label>
+                {{ form.interview_date }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold">Time</label>
+                {{ form.interview_time }}
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-bold">Location / Link</label>
+                {{ form.interview_location }}
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-bold">Message / Instructions</label>
+                {{ form.message }}
+              </div>
+            </div>
+            
+            <div class="d-flex justify-content-end mt-4 gap-2">
+              <a href="{% url 'view_applicants' application.job.pk %}" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-gradient">Schedule & Shortlist</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

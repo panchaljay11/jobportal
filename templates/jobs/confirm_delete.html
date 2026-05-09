@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Delete Job — JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="card text-center p-5" style="border-top: 4px solid #ef4444;">
+        <i class="bi bi-trash3-fill display-3 text-danger mb-3"></i>
+        <h4 class="fw-bold mb-2">Delete Job?</h4>
+        <p class="text-muted mb-1">You are about to delete:</p>
+        <p class="fw-bold mb-1">{{ job.title }}</p>
+        <p class="text-muted small mb-4">{{ job.company }} · {{ job.total_applications }} application(s)</p>
+        <div class="alert alert-danger small text-start mb-4">
+          <i class="bi bi-exclamation-triangle me-1"></i>
+          This will permanently delete the job and all {{ job.total_applications }} application(s). This cannot be undone.
+        </div>
+        <div class="d-flex gap-3 justify-content-center">
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger px-4">
+              <i class="bi bi-trash me-2"></i>Yes, Delete
+            </button>
+          </form>
+          <a href="{% url 'my_jobs' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

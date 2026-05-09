@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Apply for {{ job.title }} — JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+
+      <!-- Job summary -->
+      <div class="card p-4 mb-4" style="border-left: 4px solid #6366f1;">
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+               style="width:56px;height:56px;background:linear-gradient(135deg,#6366f1,#8b5cf6);font-size:1.3rem;flex-shrink:0;">
+            {{ job.company|first|upper }}
+          </div>
+          <div>
+            <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+            <p class="text-muted small mb-1">
+              <i class="bi bi-building me-1"></i>{{ job.company }}
+              <span class="mx-2">·</span>
+              <i class="bi bi-geo-alt me-1"></i>{{ job.location }}
+            </p>
+            {% if job.salary %}
+              <span class="badge" style="background:#d1fae5;color:#065f46;"><i class="bi bi-currency-rupee me-1"></i>{{ job.salary }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Application form -->
+      <div class="card p-4">
+        <h5 class="fw-bold mb-1"><i class="bi bi-send me-2 text-primary"></i>Submit Application</h5>
+        <p class="text-muted small mb-4">A cover letter helps you stand out from other applicants</p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <!-- Applicant info (readonly display) -->
+          <div class="p-3 rounded-3 mb-4" style="background:#f8fafc;">
+            <h6 class="fw-bold small text-muted text-uppercase mb-2">Applying as</h6>
+            <div class="d-flex align-items-center gap-2">
+              <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                   style="width:36px;height:36px;background:#6366f1;font-size:0.9rem;">
+                {{ user.first_name|first|default:user.username|first|upper }}
+              </div>
+              <div>
+                <strong>{{ user.get_full_name|default:user.username }}</strong>
+                <small class="d-block text-muted">{{ user.email }}</small>
+              </div>
+              <a href="{% url 'profile' %}" class="ms-auto btn btn-sm btn-outline-secondary">Edit Profile</a>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-bold">Cover Letter <span class="text-muted fw-normal">(optional)</span></label>
+            {{ form.cover_letter }}
+            <div class="form-text">Tell the recruiter why you're a great fit. What makes you stand out?</div>
+          </div>
+
+          <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-gradient px-5 py-2 fw-bold">
+              <i class="bi bi-send me-2"></i>Submit Application
+            </button>
+            <a href="{% url 'job_detail' job.pk %}" class="btn btn-outline-secondary px-4">Cancel</a>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

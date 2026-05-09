@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Page header -->
+  <div class="page-header p-4 mb-4 d-flex justify-content-between align-items-center">
+    <div>
+      <h4 class="fw-bold mb-1">👋 Hello, {{ user.first_name|default:user.username }}!</h4>
+      <p class="mb-0 text-white-75 small">
+        {% if profile.is_recruiter %}
+          Manage your job postings and track applicants
+        {% else %}
+          Track your applications and find new opportunities
+        {% endif %}
+      </p>
+    </div>
+    <div>
+      {% if profile.is_recruiter %}
+        <a href="{% url 'post_job' %}" class="btn btn-light fw-bold" style="color:#6366f1">
+          <i class="bi bi-plus-circle me-1"></i>Post New Job
+        </a>
+      {% else %}
+        <a href="{% url 'job_list' %}" class="btn btn-light fw-bold" style="color:#6366f1">
+          <i class="bi bi-search me-1"></i>Browse Jobs
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if profile.is_recruiter %}
+  <!-- ===== RECRUITER DASHBOARD ===== -->
+  <!-- Stats Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <div class="card stat-card p-4" style="background: linear-gradient(135deg,#6366f1,#8b5cf6); color:white;">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <p class="small mb-1 opacity-80">Total Jobs Posted</p>
+            <h2 class="fw-bold mb-0">{{ total_jobs }}</h2>
+          </div>
+          <div class="stat-icon" style="background:rgba(255,255,255,0.2);">
+            <i class="bi bi-briefcase-fill text-white"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card stat-card p-4" style="background: linear-gradient(135deg,#06b6d4,#0284c7); color:white;">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <p class="small mb-1 opacity-80">Total Applications</p>
+            <h2 class="fw-bold mb-0">{{ total_applications }}</h2>
+          </div>
+          <div class="stat-icon" style="background:rgba(255,255,255,0.2);">
+            <i class="bi bi-people-fill text-white"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card stat-card p-4" style="background: linear-gradient(135deg,#f59e0b,#d97706); color:white;">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <p class="small mb-1 opacity-80">Pending Review</p>
+            <h2 class="fw-bold mb-0">{{ pending_applications }}</h2>
+          </div>
+          <div class="stat-icon" style="background:rgba(255,255,255,0.2);">
+            <i class="bi bi-hourglass-split text-white"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card stat-card p-4" style="background: linear-gradient(135deg,#10b981,#059669); color:white;">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <p class="small mb-1 opacity-80">Profile Status</p>
+            <h6 class="fw-bold mb-0 mt-1">Active ✓</h6>
+          </div>
+          <div class="stat-icon" style="background:rgba(255,255,255,0.2);">
+            <i class="bi bi-patch-check-fill text-white"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Jobs + Quick Actions -->
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0"><i class="bi bi-collection me-2 text-primary"></i>Recent Job Posts</h6>
+          <a href="{% url 'my_jobs' %}" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="card-body p-0">
+          {% if my_jobs %}
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light"><tr>
+                  <th class="ps-4">Job Title</th>
+                  <th>Applications</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr></thead>
+                <tbody>
+                  {% for job in my_jobs %}
+                  <tr>
+                    <td class="ps-4">
+                      <strong>{{ job.title }}</strong>
+                      <small class="d-block text-muted">{{ job.company }} · {{ job.location }}</small>
+                    </td>
+                    <td><span class="badge bg-primary rounded-pill">{{ job.total_applications }}</span></td>
+                    <td>
+                      {% if job.is_active %}<span class="badge bg-success">Active</span>
+                      {% else %}<span class="badge bg-secondary">Closed</span>{% endif %}
+                    </td>
+                    <td>
+                      <a href="{% url 'view_applicants' job.pk %}" class="btn btn-xs btn-outline-info btn-sm me-1">
+                        <i class="bi bi-people"></i>
+                      </a>
+                      <a href="{% url 'edit_job' job.pk %}" class="btn btn-xs btn-outline-warning btn-sm">
+                        <i class="bi bi-pencil"></i>
+                      </a>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-center py-5 text-muted">
+              <i class="bi bi-briefcase display-5 d-block mb-2"></i>
+              <p>No jobs posted yet.</p>
+              <a href="{% url 'post_job' %}" class="btn btn-gradient btn-sm">Post Your First Job</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions sidebar -->
+    <div class="col-lg-4">
+      <div class="card mb-3">
+        <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0"><i class="bi bi-lightning me-2 text-warning"></i>Quick Actions</h6></div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <a href="{% url 'post_job' %}" class="btn btn-gradient"><i class="bi bi-plus-circle me-2"></i>Post New Job</a>
+            <a href="{% url 'my_jobs' %}" class="btn btn-outline-primary"><i class="bi bi-collection me-2"></i>Manage All Jobs</a>
+            <a href="{% url 'profile' %}" class="btn btn-outline-secondary"><i class="bi bi-person me-2"></i>Update Profile</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- ===== JOBSEEKER DASHBOARD ===== -->
+  <!-- Stats Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-sm-4">
+      <div class="card stat-card p-4" style="background: linear-gradient(135deg,#6366f1,#8b5cf6); color:white;">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <p class="small mb-1 opacity-80">Total Applied</p>
+            <h2 class="fw-bold mb-0">{{ total_applied }}</h2>
+          </div>
+          <div class="stat-icon" style="background:rgba(255,255,255,0.2);">
+            <i class="bi bi-send-fill text-white"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="card stat-card p-4" style="background: linear-gradient(135deg,#f59e0b,#d97706); color:white;">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <p class="small mb-1 opacity-80">Pending</p>
+            <h2 class="fw-bold mb-0">{{ pending }}</h2>
+          </div>
+          <div class="stat-icon" style="background:rgba(255,255,255,0.2);">
+            <i class="bi bi-hourglass text-white"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="card stat-card p-4" style="background: linear-gradient(135deg,#10b981,#059669); color:white;">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <p class="small mb-1 opacity-80">Accepted</p>
+            <h2 class="fw-bold mb-0">{{ accepted }}</h2>
+          </div>
+          <div class="stat-icon" style="background:rgba(255,255,255,0.2);">
+            <i class="bi bi-check-circle-fill text-white"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Applications + Actions -->
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0"><i class="bi bi-file-earmark-check me-2 text-primary"></i>Recent Applications</h6>
+          <a href="{% url 'applied_jobs' %}" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="card-body p-0">
+          {% if applications %}
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light"><tr>
+                  <th class="ps-4">Job</th><th>Company</th><th>Status</th><th>Applied</th>
+                </tr></thead>
+                <tbody>
+                  {% for app in applications %}
+                  <tr>
+                    <td class="ps-4"><strong>{{ app.job.title }}</strong></td>
+                    <td class="text-muted small">{{ app.job.company }}</td>
+                    <td>
+                      <span class="badge bg-{{ app.get_status_color }} rounded-pill">
+                        {{ app.get_status_display }}
+                      </span>
+                    </td>
+                    <td class="text-muted small">{{ app.applied_at|date:"d M Y" }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-center py-5 text-muted">
+              <i class="bi bi-inbox display-5 d-block mb-2"></i>
+              <p>No applications yet. Start applying!</p>
+              <a href="{% url 'job_list' %}" class="btn btn-gradient btn-sm">Browse Jobs</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card mb-3">
+        <div class="card-header bg-white py-3"><h6 class="fw-bold mb-0"><i class="bi bi-lightning me-2 text-warning"></i>Quick Actions</h6></div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <a href="{% url 'job_list' %}" class="btn btn-gradient"><i class="bi bi-search me-2"></i>Browse All Jobs</a>
+            <a href="{% url 'applied_jobs' %}" class="btn btn-outline-primary"><i class="bi bi-file-earmark-check me-2"></i>My Applications</a>
+            <a href="{% url 'resume_checker' %}" class="btn btn-warning text-white fw-bold"><i class="bi bi-cpu me-2"></i>🤖 Resume Analyzer</a>
+            <a href="{% url 'profile' %}" class="btn btn-outline-secondary"><i class="bi bi-person me-2"></i>Update Profile</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

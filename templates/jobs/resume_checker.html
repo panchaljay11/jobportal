@@ -1,0 +1,389 @@
+{% extends 'base.html' %}
+{% block title %}Resume Analyzer — JobPortal{% endblock %}
+
+{% block extra_css %}
+<style>
+  .resume-hero {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4f46e5 100%);
+    padding: 50px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .resume-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(139,92,246,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .resume-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    left: -10%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(6,182,212,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  /* Upload area */
+  .upload-area {
+    border: 3px dashed #c7d2fe;
+    border-radius: 20px;
+    padding: 50px 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: linear-gradient(135deg, #f8faff, #eef2ff);
+    position: relative;
+  }
+  .upload-area:hover {
+    border-color: #6366f1;
+    background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(99,102,241,0.15);
+  }
+  .upload-area.dragging {
+    border-color: #6366f1;
+    background: #e0e7ff;
+  }
+  .upload-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 2rem;
+    color: white;
+    box-shadow: 0 8px 25px rgba(99,102,241,0.3);
+  }
+  .file-name {
+    display: none;
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #d1fae5;
+    color: #065f46;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  /* Score circle */
+  .score-ring {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    margin: 0 auto;
+    position: relative;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+  }
+  .score-ring .score-number {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .score-ring .score-label {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    font-weight: 600;
+  }
+
+  /* Breakdown bar */
+  .breakdown-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+  .breakdown-bar .fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+
+  /* Improvement card */
+  .improvement-item {
+    padding: 14px 18px;
+    border-left: 4px solid #f59e0b;
+    background: #fffbeb;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    transition: transform 0.2s;
+  }
+  .improvement-item:hover {
+    transform: translateX(4px);
+  }
+
+  .strength-item {
+    padding: 10px 16px;
+    background: #d1fae5;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    color: #065f46;
+  }
+
+  /* Tech badge */
+  .tech-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+    color: #5b21b6;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin: 3px;
+  }
+
+  /* Animate on load */
+  .result-section {
+    animation: fadeInUp 0.6s ease-out;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Pulse for the analyze button */
+  .btn-analyze {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none;
+    color: white;
+    padding: 14px 40px;
+    border-radius: 14px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    transition: all 0.3s;
+    box-shadow: 0 6px 25px rgba(99,102,241,0.3);
+  }
+  .btn-analyze:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 35px rgba(99,102,241,0.4);
+    color: white;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Header -->
+<div class="resume-hero">
+  <div class="container text-center text-white position-relative" style="z-index:2;">
+    <div class="hero-badge mb-3">🤖 AI-Powered Analysis</div>
+    <h1 class="display-5 fw-bold mb-2">Resume <span style="color:#a5b4fc">Analyzer</span></h1>
+    <p class="lead text-white-50 mb-0">Upload your resume and get instant AI-powered feedback with actionable tips</p>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- Upload Card -->
+  <div class="row justify-content-center mb-5">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-lg" style="border-radius: 20px;">
+        <div class="card-body p-5">
+          <form method="post" enctype="multipart/form-data" id="resumeForm">
+            {% csrf_token %}
+
+            <div class="upload-area" id="uploadArea" onclick="document.getElementById('resumeFile').click();">
+              <div class="upload-icon">
+                <i class="bi bi-cloud-arrow-up"></i>
+              </div>
+              <h5 class="fw-bold mb-2">Drop your resume here or click to browse</h5>
+              <p class="text-muted mb-1">Supports <strong>PDF</strong>, <strong>DOCX</strong>, and <strong>TXT</strong> files</p>
+              <p class="text-muted small mb-0">Max file size: 5 MB</p>
+              <div class="file-name" id="fileName"></div>
+            </div>
+
+            <input type="file" name="resume" id="resumeFile" class="d-none" accept=".pdf,.docx,.txt"
+                   onchange="showFileName(this)">
+
+            {% if error %}
+            <div class="alert alert-danger mt-4 mb-0">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+            </div>
+            {% endif %}
+
+            <div class="text-center mt-4">
+              <button type="submit" class="btn btn-analyze" id="analyzeBtn" disabled>
+                <i class="bi bi-cpu me-2"></i>Analyze My Resume
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if result %}
+  <!-- Results Section -->
+  <div class="result-section">
+
+    <!-- Score Overview -->
+    <div class="row justify-content-center mb-5">
+      <div class="col-lg-10">
+        <div class="card border-0 shadow" style="border-radius: 20px; overflow:hidden;">
+          <div class="card-body p-0">
+            <div class="row g-0 align-items-center">
+              <!-- Score Circle -->
+              <div class="col-md-4 text-center py-5" style="background: linear-gradient(135deg, #f8faff, #eef2ff);">
+                <div class="score-ring" style="background: linear-gradient(135deg, {{ result.grade_color }}, {{ result.grade_color }}cc); color: white;">
+                  <span class="score-number">{{ result.score }}</span>
+                  <span class="score-label">out of 100</span>
+                </div>
+                <div class="mt-3">
+                  <span class="badge px-4 py-2 fs-5" style="background:{{ result.grade_color }}; color:white;">
+                    Grade: {{ result.grade }}
+                  </span>
+                </div>
+                <p class="text-muted small mt-2 mb-0">{{ result.word_count }} words analyzed</p>
+              </div>
+
+              <!-- Breakdown -->
+              <div class="col-md-8 p-4 p-md-5">
+                <h5 class="fw-bold mb-4"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Score Breakdown</h5>
+                {% for item in result.breakdown %}
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small fw-bold">
+                      {% if item.found %}<i class="bi bi-check-circle-fill text-success me-1"></i>
+                      {% else %}<i class="bi bi-x-circle-fill text-danger me-1"></i>{% endif %}
+                      {{ item.label }}
+                    </span>
+                    <span class="small text-muted">{{ item.points }}/{{ item.max }}</span>
+                  </div>
+                  <div class="breakdown-bar">
+                    {% widthratio item.points item.max 100 as pct %}
+                    <div class="fill" style="width:{% widthratio item.points item.max 100 %}%; background:{% if item.found %}#6366f1{% else %}#e2e8f0{% endif %};"></div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Strengths + Improvements -->
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="row g-4">
+
+          <!-- Strengths -->
+          {% if result.strengths %}
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+              <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                <h5 class="fw-bold mb-0"><i class="bi bi-emoji-smile-fill me-2 text-success"></i>What's Great</h5>
+              </div>
+              <div class="card-body px-4 pb-4">
+                {% for s in result.strengths %}
+                <div class="strength-item">{{ s }}</div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Improvements -->
+          {% if result.improvements %}
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+              <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                <h5 class="fw-bold mb-0"><i class="bi bi-lightbulb-fill me-2 text-warning"></i>What to Improve</h5>
+              </div>
+              <div class="card-body px-4 pb-4">
+                {% for imp in result.improvements %}
+                <div class="improvement-item">{{ imp|safe }}</div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech Keywords Found -->
+    {% if result.tech_keywords_found %}
+    <div class="row justify-content-center mt-4">
+      <div class="col-lg-10">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+          <div class="card-body p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-tags-fill me-2 text-primary"></i>Technical Keywords Detected</h6>
+            <div>
+              {% for kw in result.tech_keywords_found %}
+              <span class="tech-badge">{{ kw }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Try Again CTA -->
+    <div class="text-center mt-5">
+      <a href="{% url 'resume_checker' %}" class="btn btn-outline-primary btn-lg px-5">
+        <i class="bi bi-arrow-counterclockwise me-2"></i>Analyze Another Resume
+      </a>
+    </div>
+
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // File name display
+  function showFileName(input) {
+    const nameDiv = document.getElementById('fileName');
+    const btn = document.getElementById('analyzeBtn');
+    if (input.files.length > 0) {
+      nameDiv.textContent = '📄 ' + input.files[0].name;
+      nameDiv.style.display = 'inline-block';
+      btn.disabled = false;
+    } else {
+      nameDiv.style.display = 'none';
+      btn.disabled = true;
+    }
+  }
+
+  // Drag and drop
+  const area = document.getElementById('uploadArea');
+  ['dragenter', 'dragover'].forEach(evt => {
+    area.addEventListener(evt, e => { e.preventDefault(); area.classList.add('dragging'); });
+  });
+  ['dragleave', 'drop'].forEach(evt => {
+    area.addEventListener(evt, e => { e.preventDefault(); area.classList.remove('dragging'); });
+  });
+  area.addEventListener('drop', e => {
+    const input = document.getElementById('resumeFile');
+    input.files = e.dataTransfer.files;
+    showFileName(input);
+  });
+
+  // Loading state
+  document.getElementById('resumeForm').addEventListener('submit', function() {
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing...';
+  });
+</script>
+{% endblock %}
