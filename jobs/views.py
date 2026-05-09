@@ -200,6 +200,42 @@ def schedule_interview(request, pk):
             app.status = 'shortlisted'
             app.jobseeker_reply = ''  # Clear any previous reschedule reply
             app.save()
+
+            # Send email notification to jobseeker
+            if app.user.email:
+                try:
+                    from django.core.mail import send_mail
+                    from django.conf import settings
+                    
+                    subject = f'📅 Interview Scheduled — {app.job.title} at {app.job.company}'
+                    message = (
+                        f'Hi {app.user.first_name or app.user.username},\n\n'
+                        f'Great news! You have been shortlisted for the position of '
+                        f'"{app.job.title}" at {app.job.company}.\n\n'
+                        f'📅 Date: {app.interview_date}\n'
+                        f'⏰ Time: {app.interview_time}\n'
+                        f'📍 Location: {app.interview_location}\n'
+                    )
+                    if app.message:
+                        message += f'\n💬 Message from recruiter:\n{app.message}\n'
+                    
+                    message += (
+                        f'\nPlease login to your JobPortal account to confirm or reschedule:\n'
+                        f'{request.build_absolute_uri("/jobs/applied/")}\n\n'
+                        f'Good luck!\n'
+                        f'— JobPortal Team'
+                    )
+                    
+                    send_mail(
+                        subject,
+                        message,
+                        settings.DEFAULT_FROM_EMAIL,
+                        [app.user.email],
+                        fail_silently=True,
+                    )
+                except Exception:
+                    pass  # Don't break the flow if email fails
+
             messages.success(request, f'Interview scheduled for {app.user.username}!')
             return redirect('view_applicants', pk=application.job.pk)
     else:
