@@ -58,8 +58,12 @@
               <span class="badge bg-{{ app.get_status_color }} px-4 py-2 fs-6">
                 {% if app.status == 'pending' %}⏳
                 {% elif app.status == 'reviewing' %}👀
+                {% elif app.status == 'shortlisted' %}⭐
+                {% elif app.status == 'interview_confirmed' %}✅
+                {% elif app.status == 'reschedule_requested' %}📅
                 {% elif app.status == 'accepted' %}🎉
-                {% else %}❌{% endif %}
+                {% elif app.status == 'rejected' %}❌
+                {% else %}📋{% endif %}
                 {{ app.get_status_display }}
               </span>
               <p class="text-muted small mt-1 mb-0">Applied {{ app.applied_at|date:"d M Y" }}</p>
